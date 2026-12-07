@@ -29,7 +29,7 @@ use crate::engine::EngineManager;
 //     `Set-DnsClientServerAddress -ResetServerAddresses`。
 //
 //     出接口检测不再做 —— helper 以 scorched-earth 策略对所有非 TUN 且有 IP 的
-//     网卡都覆写 DNS,和 restore 路径的枚举策略对称,符合 CLAUDE.md 设计哲学#3。
+//     网卡都覆写 DNS,和 restore 路径的枚举策略对称,符合 GEMINI.md 设计哲学#3。
 
 /// Locate the bundled `tun-service.exe` sitting next to `OneBox.exe`.
 /// In `cargo run` dev builds it's placed there automatically by the workspace

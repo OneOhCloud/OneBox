@@ -4,7 +4,7 @@
 //! - DNS 覆写全部走注册表 `HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{GUID}`
 //!   的 `NameServer` 值，对应恢复时写入空串 —— Windows 在 DNS client 下次查询时会
 //!   回落到 `DhcpNameServer`，等价于 `Set-DnsClientServerAddress -ResetServerAddresses`
-//!   的"回到 DHCP 默认"语义。符合 CLAUDE.md 第 5 条"system-native semantics"。
+//!   的"回到 DHCP 默认"语义。符合 GEMINI.md 第 5 条"system-native semantics"。
 //! - 网卡枚举完全通过注册表(`Tcpip\...\Interfaces\*` 子键 = GUID;alias 取
 //!   `Control\Network\{4D36E972-...}\{GUID}\Connection\Name`),无需 IP Helper API,
 //!   features 只需 `Win32_System_Registry`。

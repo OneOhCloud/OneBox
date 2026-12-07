@@ -8,7 +8,7 @@
 # the user's latest intent, and (c) on TUN stop the system ends up with
 # that captured value, NOT the pre-TUN snapshot and NOT empty.
 #
-# Per project CLAUDE.md "Workflows that need my hands": manual gates
+# Per project GEMINI.md "Workflows that need my hands": manual gates
 # alternate with automated sanity checks so a silent failure on the
 # operator's side (forgot to click, authorization denied) is caught
 # before the next step runs.

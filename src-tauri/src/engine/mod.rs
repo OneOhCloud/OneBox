@@ -71,7 +71,7 @@ pub trait EngineManager {
     /// captive detection on the next NetworkUp has a clean State to probe
     /// against. Only macOS implements this today — Windows needs a new
     /// SCM service control verb and Linux has no lifecycle listener. See
-    /// docs/claude/dns-override.md "What we deliberately DON'T do".
+    /// docs/gemini/dns-override.md "What we deliberately DON'T do".
     fn on_network_down(_app: &AppHandle) {}
 
     /// Restore system DNS after the sing-box process has terminated.

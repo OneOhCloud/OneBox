@@ -1,4 +1,4 @@
-# OneBox — Project Notes for Claude
+# OneBox — Project Notes for Gemini
 
 ## Reading guide
 
@@ -18,7 +18,7 @@
 12. **Design Philosophy** — principles driving DNS / template subsystems
 13. **Windows Platform Implementation Philosophy** — native Win32 over PowerShell
 14. **Step-by-step semantic analysis** — expand every verb in a sequence before inserting adjacent to it
-15. **Subsystem deep-dives** — DNS override, config templates, update argv suppression (in `docs/claude/`)
+15. **Subsystem deep-dives** — DNS override, config templates, update argv suppression (in `docs/gemini/`)
 
 ### Meta-rule: when rules tension against each other
 
@@ -41,7 +41,7 @@ When in doubt: ask "what breaks if I change this?" If only a reader's eye is inv
 - Temporary workarounds — use a `TODO` at the site.
 - Style preferences with no downstream consequence.
 - Anything `rg` + a minute of reading would turn up reliably.
-- Detailed subsystem walk-throughs — put those in `docs/claude/<name>.md` and link from the "Subsystem deep-dives" section.
+- Detailed subsystem walk-throughs — put those in `docs/gemini/<name>.md` and link from the "Subsystem deep-dives" section.
 - Rules that can be encoded as tooling — move the rule into the tool and delete the prose. Example: the "canonical Tailwind classes over arbitrary px" policy used to live here; it now lives in `scripts/check-tailwind-canonical.ts` + a `.husky/pre-commit` gate, so this doc no longer carries it.
 
 Rule of thumb for sedimenting a new entry: if you catch yourself explaining the same thing across three different conversations, write it down. If it's a one-off, don't — this file's value is inverse to its length.
@@ -130,7 +130,7 @@ disposable and must not be added to this repo. Use `git clone --depth=1
 `Cargo.lock` / `package.json`.
 
 This is a project-specific reminder of the global
-`Problem Analysis Priority Order` rule in `~/.claude/CLAUDE.md`.
+`Problem Analysis Priority Order` rule in `~/.gemini/config/GEMINI.md`.
 
 ## Deep link bug triage: read logs before code
 
@@ -166,7 +166,7 @@ If the log doesn't contain the failure reproduction, **ask the user to reproduce
 
 The deep-link triage checklist above works because the logs carry **stable grep markers**. Every new subsystem that mutates runtime state (engine lifecycle, helpers, DNS, updates, deep links) must ship with the same property — not as a retrofit after someone reports a bug.
 
-This is the project-scoped restatement of the global `Logging Discipline` rule in `~/.claude/CLAUDE.md`. Kept here because OneBox's failure-triage workflow is almost entirely log-driven (GUI app, signed-build-only, TCC-gated helper — attaching a debugger is rarely an option), so every log-level mistake has an amplified cost.
+This is the project-scoped restatement of the global `Logging Discipline` rule in `~/.gemini/config/GEMINI.md`. Kept here because OneBox's failure-triage workflow is almost entirely log-driven (GUI app, signed-build-only, TCC-gated helper — attaching a debugger is rarely an option), so every log-level mistake has an amplified cost.
 
 ### Level discipline
 
@@ -188,7 +188,7 @@ Every log line carries a short, stable prefix so triage reduces to a pipeline of
 - `[reload]` — config reload (SIGHUP + DNS cache flush).
 - `[start]` / `[stop]` — `core::start` / `core::stop` entry with `action=N`, a `ProcessManager` snapshot (child pid + liveness + mode), and a `:6789_listener=bool` probe. Each top-level lifecycle call issues a fresh `action=N` token (monotonic), so overlapping calls from independent triggers (user click + Wi-Fi switch + reload) can be disentangled by grepping on the token.
 - `[sing-box]` — process-level events about the sing-box sidecar: `spawned pid=N`, `monitor attached`, `BIND FAILED: ...` (EADDRINUSE echo from stderr), and `terminated runtime=Xs code=C signal=S`.
-- `[dns] phase 1` / `[dns] phase 2` — the two restore phases straddling `stop_sing_box` (see `docs/claude/dns-override.md`).
+- `[dns] phase 1` / `[dns] phase 2` — the two restore phases straddling `stop_sing_box` (see `docs/gemini/dns-override.md`).
 
 **Port-6789 occupation triage recipe** (for "reload / Wi-Fi switch leaves :6789 bound" reports):
 
@@ -205,7 +205,7 @@ grep -E '\[sing-box\] (spawned|terminated)' OneBox.log
 grep -E '\[reload\] pgrep pre-pkill' OneBox.log
 ```
 
-New subsystems pick one short, stable prefix and stick with it. Renaming silently invalidates every playbook / deep-dive / triage checklist that greps for it, including this file and `docs/claude/*.md`.
+New subsystems pick one short, stable prefix and stick with it. Renaming silently invalidates every playbook / deep-dive / triage checklist that greps for it, including this file and `docs/gemini/*.md`.
 
 ### The heartbeat exception
 
@@ -218,7 +218,7 @@ Before merging a new subsystem that writes a log line:
 1. List the plausible failure modes (never fires / fires but wrong branch / silently dies / races another subsystem).
 2. Write the `grep` recipe that distinguishes each from the others. Example: *"watcher dead"* → `grep '\[dns-watch\] CFRunLoop exited'`; *"watcher alive but decision wrong"* → `grep '\[dns-watch\] change event'` followed by checking for a subsequent `[dns] apply: (fresh|external write detected|primary switched)`.
 3. If any failure mode has no distinguishing marker, add one before merging.
-4. Put the recipe table in the subsystem's deep-dive (`docs/claude/<name>.md`) alongside the code references. Commit messages rot; `docs/claude/*.md` is the durable home.
+4. Put the recipe table in the subsystem's deep-dive (`docs/gemini/<name>.md`) alongside the code references. Commit messages rot; `docs/gemini/*.md` is the durable home.
 
 ## Release workflow triggers
 
@@ -297,7 +297,7 @@ need `gh api` can reach, and is the preferred interface for this repo.
 
 ## Test-first cadence
 
-Project restatement of the global "Write-test-first cadence" rule in `~/.claude/CLAUDE.md` § Testing. Kept here because OneBox ships pure helpers in both Rust and TS (hostname-suffix verification, URL parsers, state reducers, config mergers) where the cost of a unit test is near-zero and the bug classes caught would otherwise only surface on a specific platform at runtime — exactly the bugs that are most expensive to debug after shipping.
+Project restatement of the global "Write-test-first cadence" rule in `~/.gemini/config/GEMINI.md` § Testing. Kept here because OneBox ships pure helpers in both Rust and TS (hostname-suffix verification, URL parsers, state reducers, config mergers) where the cost of a unit test is near-zero and the bug classes caught would otherwise only surface on a specific platform at runtime — exactly the bugs that are most expensive to debug after shipping.
 
 **Harnesses available in this repo:**
 
@@ -339,7 +339,7 @@ script:
 A second invocation re-runs cleanly because step 2 starts with
 `git reset --hard HEAD` to unwind the previous patch.
 
-**CWD reminder**: every `Bash` call starts from the project root; shell state does NOT persist between calls (per global CLAUDE.md). Use absolute paths (`cargo check --manifest-path src-tauri/Cargo.toml`, `bash /abs/path/to/scripts/build-helper.sh`) instead of `cd src-tauri && …` — chaining `cd` breaks the next tool call's assumptions and wastes rounds re-locating files.
+**CWD reminder**: every `Bash` call starts from the project root; shell state does NOT persist between calls (per global GEMINI.md). Use absolute paths (`cargo check --manifest-path src-tauri/Cargo.toml`, `bash /abs/path/to/scripts/build-helper.sh`) instead of `cd src-tauri && …` — chaining `cd` breaks the next tool call's assumptions and wastes rounds re-locating files.
 
 If you discover a real bug during a linux-check round, fold the fix into
 the **same** working-tree diff and rerun `make linux-check` until it's
@@ -414,7 +414,7 @@ The read path is fast, local, never blocks on network. The write path refreshes 
 **4. System-native semantics > reinvented state.**
 Each platform has its own "revert to default" primitive (macOS `networksetup empty`, Linux `resolvectl revert`, Windows `-ResetServerAddresses`, `store.delete`). Use them. Don't re-implement their effect with our own snapshot/replay logic.
 
-**Corollary of #1 + #4** — cross-platform cleanup shape follows the native primitive. Targeted where per-unit revert is cheap (macOS/Linux DNS: reapply captured originals). Scorched-earth where state tracking would be expensive (Windows per-adapter `HKLM\...\NameServer`: blank the whole category and let DHCP repopulate). See [`docs/claude/dns-override.md`](docs/claude/dns-override.md) § "What we deliberately DON'T do" for the macOS-specific history of *why* it's no longer scorched-earth on that platform.
+**Corollary of #1 + #4** — cross-platform cleanup shape follows the native primitive. Targeted where per-unit revert is cheap (macOS/Linux DNS: reapply captured originals). Scorched-earth where state tracking would be expensive (Windows per-adapter `HKLM\...\NameServer`: blank the whole category and let DHCP repopulate). See [`docs/gemini/dns-override.md`](docs/gemini/dns-override.md) § "What we deliberately DON'T do" for the macOS-specific history of *why* it's no longer scorched-earth on that platform.
 
 **One-liner**: *Tell the system to start and stop; let the system decide what "stopped" means.*
 
@@ -444,37 +444,37 @@ Then verify the new step's semantic preconditions hold at its insertion point, a
 
 Where this has bitten in OneBox:
 
-- **TUN lifecycle** — see the probe-after-kill walkthrough in [`docs/claude/dns-override.md`](docs/claude/dns-override.md) § "Methodology reminder". The bug came from treating `stop_sing_box` as "stop a process" rather than "take down the virtual NIC that's still capturing this process's UDP probes".
+- **TUN lifecycle** — see the probe-after-kill walkthrough in [`docs/gemini/dns-override.md`](docs/gemini/dns-override.md) § "Methodology reminder". The bug came from treating `stop_sing_box` as "stop a process" rather than "take down the virtual NIC that's still capturing this process's UDP probes".
 - **Deep-link registration timing** — `on_open_url` can fire before the plugin is fully registered; the Windows/Linux cold-start fallback in `app/setup.rs` exists because we expanded "plugin register" and found a race window.
 - **`app_setup` ordering** — deep links arriving before vs. after the webview is ready produce different failure modes; see the triage checklist § "Timing relative to app setup progress".
 
-Project-scoped restatement of the global `Step-by-step Semantic Analysis` rule in `~/.claude/CLAUDE.md`, kept here because OneBox's bugs cluster at sequence boundaries — always worth re-reading before editing a lifecycle path.
+Project-scoped restatement of the global `Step-by-step Semantic Analysis` rule in `~/.gemini/config/GEMINI.md`, kept here because OneBox's bugs cluster at sequence boundaries — always worth re-reading before editing a lifecycle path.
 
 ---
 
 ## Subsystem deep-dives
 
-Three subsystems have their own design documents in [`docs/claude/`](docs/claude/). They are **not** loaded into the default CLAUDE.md context — you must fetch them explicitly.
+Three subsystems have their own design documents in [`docs/gemini/`](docs/gemini/). They are **not** loaded into the default GEMINI.md context — you must fetch them explicitly.
 
-**Everything in `docs/claude/` is Claude-facing, not human-facing.** Style, mandatory structure, and "Do not X" conventions are specified in [`docs/claude/README.md`](docs/claude/README.md). Read that file before creating or editing any doc in that directory — especially do not add human-flavoured prose (scenic examples, motivational framing, tutorial narration) to docs there.
+**Everything in `docs/gemini/` is Gemini-facing, not human-facing.** Style, mandatory structure, and "Do not X" conventions are specified in [`docs/gemini/README.md`](docs/gemini/README.md). Read that file before creating or editing any doc in that directory — especially do not add human-flavoured prose (scenic examples, motivational framing, tutorial narration) to docs there.
 
 **Trigger to fetch a deep-dive**: (a) you are about to edit a file in that section's *Read before editing* list, or (b) the user's report describes behaviour that subsystem covers (DNS leaks / stale DNS after stop, template-cache drift between built-in and remote, deep-link re-imports after an update). When either triggers, Read the linked file *before* proposing a fix.
 
 Each deep-dive is self-contained and linkable from PR descriptions.
 
-### DNS override flow → [`docs/claude/dns-override.md`](docs/claude/dns-override.md)
+### DNS override flow → [`docs/gemini/dns-override.md`](docs/gemini/dns-override.md)
 
 **Read before editing**: `src-tauri/src/engine/macos/mod.rs`, `engine/linux/mod.rs`, `engine/windows/native.rs`, `commands/dns.rs`, `tun-service/src/dns.rs`, `core/monitor.rs::handle_process_termination`.
 
 System DNS is pointed at the TUN gateway IP on TUN start, because `mDNSResponder` / `systemd-resolved` / Windows `Dnscache` would otherwise bypass the route table via direct socket bindings. Restore is **targeted on macOS/Linux** (reapply captured originals) and **scorched-earth on Windows** (blank `NameServer` on every non-TUN adapter). **Trap** — macOS restore intentionally straddles `stop_sing_box`: the "obvious" all-before-kill ordering is wrong, and any edit to the TUN-stop sequence without reading the deep-dive will likely re-introduce the probe-after-kill bug. The deep-dive also covers the `DNS_CAPTURED` invariants, the verify-and-fallback pass, and everything the module deliberately does NOT do.
 
-### Config template loading flow → [`docs/claude/config-template-loading.md`](docs/claude/config-template-loading.md)
+### Config template loading flow → [`docs/gemini/config-template-loading.md`](docs/gemini/config-template-loading.md)
 
 **Read before editing**: `scripts/sync-templates.ts`, `src/config/merger/*`, `src/config/templates/*`, `src/hooks/useSwr.ts`, `src/single/store.ts`, or when bumping sing-box version / the cache schema.
 
 Templates come from one source of truth (`OneOhCloud/conf-template`); both the build-time snapshot (`src/config/templates/generated.ts`, produced by `scripts/sync-templates.ts` via the pre-build hook and an explicit CI step) and the SWR-refreshed runtime cache (`tauri-plugin-store`) are snapshots of that same upstream. The read path never blocks on network; the write path refreshes in the background. A schema-versioned cache key plus a scorched-earth legacy-purge at mount prevents poisoned caches from surviving a client upgrade.
 
-### Update-driven relaunch: deep-link argv suppression → [`docs/claude/update-argv-suppression.md`](docs/claude/update-argv-suppression.md)
+### Update-driven relaunch: deep-link argv suppression → [`docs/gemini/update-argv-suppression.md`](docs/gemini/update-argv-suppression.md)
 
 **Read before editing**: `src-tauri/src/app/setup.rs` deep-link handling, `src/components/settings/updater*.tsx`, `src/utils/update.ts`.
 

@@ -14,7 +14,7 @@
          otherwise the new helper silently never reaches end-user machines —
          the old daemon keeps answering XPC pings and ensure_helper_installed
          treats it as up-to-date. There is no automatic sync; see the
-         "Privileged helper version bump" section in CLAUDE.md. -->
+         "Privileged helper version bump" section in GEMINI.md. -->
     <key>CFBundleShortVersionString</key>
     <string>1.0.2</string>
     <key>CFBundleVersion</key>

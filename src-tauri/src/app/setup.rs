@@ -614,7 +614,7 @@ pub(crate) fn spawn_lifecycle_listener(app_handle: &tauri::AppHandle) {
                         // Release Setup DNS so OS-native captive detection on
                         // the next NetworkUp has a clean State layer to probe.
                         // macOS-only; Windows/Linux use trait default no-op.
-                        // See docs/claude/dns-override.md.
+                        // See docs/gemini/dns-override.md.
                         use crate::engine::{EngineManager, PlatformEngine};
                         PlatformEngine::on_network_down(&handle);
                     }

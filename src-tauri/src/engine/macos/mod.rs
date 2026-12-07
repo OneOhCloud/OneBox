@@ -95,7 +95,7 @@ fn take_active_override() -> Option<ActiveOverride> {
 /// ONLY upgrade signal — developers bump it by hand in
 /// `src-tauri/helper/Info.plist` whenever helper source changes
 /// (`Sources/main.m`, either plist). See the "Privileged helper version
-/// bump (macOS)" section in CLAUDE.md for the invariant and rationale.
+/// bump (macOS)" section in GEMINI.md for the invariant and rationale.
 pub fn ensure_helper_installed() -> Result<(), String> {
     let ping_result = macos_helper::api::ping();
     if ping_result.is_err() {
@@ -315,7 +315,7 @@ pub async fn stop_tun_process() -> Result<(), String> {
 // macOS 系统 DNS 接管 (passwordless, helper-backed)
 // ============================================================================
 //
-// See the CLAUDE.md "System DNS Override Flow" section for the full design
+// See the GEMINI.md "System DNS Override Flow" section for the full design
 // rationale. The only change in Phase 2b.2 is that setdnsservers / flushDnsCache
 // now go through the XPC helper instead of `echo | sudo -S`.
 
@@ -410,7 +410,7 @@ pub fn apply_system_dns_override(config_path: &str) -> Result<(), String> {
     // Clear any release flag left by a preceding NetworkDown. This is the
     // only entry point that should clear it — the SCDynamicStore watcher
     // calls `reapply_on_active_primary` directly and must keep skipping
-    // while the flag is set (see invariant #5 in docs/claude/dns-override.md).
+    // while the flag is set (see invariant #5 in docs/gemini/dns-override.md).
     {
         let mut slot = ACTIVE_OVERRIDE.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(active) = slot.as_mut() {
@@ -431,7 +431,7 @@ pub fn apply_system_dns_override(config_path: &str) -> Result<(), String> {
 /// lives in the slot so the watcher doesn't need the sing-box config path.
 ///
 /// Short-circuits when the slot's `released` flag is set — see the
-/// "ACTIVE_OVERRIDE invariants" section of docs/claude/dns-override.md for
+/// "ACTIVE_OVERRIDE invariants" section of docs/gemini/dns-override.md for
 /// why this prevents the NetworkDown release from being reverted by the
 /// SCDynamicStore watcher.
 pub(crate) fn reapply_on_active_primary(gateway: &str) -> Result<(), String> {
@@ -648,7 +648,7 @@ async fn verify_and_fallback(applied: Option<&(String, String)>) {
     // strict captive networks *and* self-propagates: the next
     // `reapply_on_active_primary` reads it back as the new "user intent" and
     // commits it to `ACTIVE_OVERRIDE.captured`, polluting every future restore.
-    // See docs/claude/dns-override.md "What we deliberately DON'T do".
+    // See docs/gemini/dns-override.md "What we deliberately DON'T do".
     if let Err(e) = macos_helper::api::set_dns_servers(service, "empty") {
         log::warn!(
             "[dns] phase 2 fallback write [{}] → empty failed: {}",
@@ -729,7 +729,7 @@ pub async fn restore_system_dns() -> Result<(), String> {
 /// Refuses while OneBox's own TUN holds the override — that session owns
 /// the primary service's DNS and restores it on stop. Reads the slot only;
 /// never writes it (see the ACTIVE_OVERRIDE invariants in
-/// docs/claude/dns-override.md). Writes `"empty"` rather than a public
+/// docs/gemini/dns-override.md). Writes `"empty"` rather than a public
 /// resolver for the same self-propagation reason as `verify_and_fallback`.
 async fn repair_unreachable_system_dns(app: &AppHandle) -> Result<DnsRepairOutcome, String> {
     if let Some(active) = active_override_snapshot() {

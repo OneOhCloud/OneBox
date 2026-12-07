@@ -13,7 +13,7 @@
 # application." Observed in production as the first DNS apply after a
 # helper upgrade failing exactly once.
 #
-# Per project CLAUDE.md §11 "Workflows that need my hands": manual gates
+# Per project GEMINI.md §11 "Workflows that need my hands": manual gates
 # alternate with automated sanity checks so a silent failure on the
 # operator's side (forgot to click, authorization denied) is caught
 # before the next step runs.

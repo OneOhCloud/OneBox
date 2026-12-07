@@ -1,6 +1,6 @@
 # Config Template Loading Flow
 
-> **Claude-facing, not human-facing.** Optimised for Claude execution; see [`README.md`](README.md) for directory-wide conventions (preamble shape, `Do not X` framing, file:line style). Read when editing template JSONC, bumping sing-box versions, changing the cache shape, or debugging "remote has it but built-in doesn't" (or vice versa). Touches `scripts/sync-templates.ts`, `src/config/**`, `src/hooks/useSwr.ts`, `src/single/store.ts`. Paths are repo-relative; if anything here disagrees with the code, trust the code and update this file.
+> **Gemini-facing, not human-facing.** Optimised for Gemini execution; see [`README.md`](README.md) for directory-wide conventions (preamble shape, `Do not X` framing, file:line style). Read when editing template JSONC, bumping sing-box versions, changing the cache shape, or debugging "remote has it but built-in doesn't" (or vice versa). Touches `scripts/sync-templates.ts`, `src/config/**`, `src/hooks/useSwr.ts`, `src/single/store.ts`. Paths are repo-relative; if anything here disagrees with the code, trust the code and update this file.
 
 Core principle: **there is one source of truth — the `conf-template` repo — and every template OneBox ever uses traces back to it**. Both the built-in fallback (baked at build time) and the live-fetched runtime cache (refreshed by SWR) are snapshots of the same upstream files. They can never disagree in shape, only in freshness.
 
